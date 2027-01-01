@@ -58,7 +58,7 @@ aws ecr get-login-password --region $REGION | docker login --username AWS \
 docker push ${ACCOUNT}.dkr.ecr.${REGION}.amazonaws.com/lambda-10x:${TAG}
 ```
 
-Then pass the private ECR URI to `image_uri`. Pin a tag; `:latest` is rejected.
+Then pass the private ECR URI to `image_uri`. Pin a version tag; do not use `:latest`.
 
 ### Native or JVM
 
@@ -84,6 +84,8 @@ To build the image from source, build `pipeline/run-lambda/` in the engine repo 
 
 With one bucket for source and index, set `index_bucket_path` to a path outside `source_prefix`. Index files written inside it would start the indexer again in a loop. The default, `indexing-results/`, is safe beside a prefix such as `raw/`.
 
+Set `source_prefix` as well; when it is empty, the notification covers the whole bucket.
+
 `terraform plan` refuses one bucket with an empty `index_bucket_path`. You can also use two buckets, or set `manage_s3_notification = false` and wire the notification yourself with the queue ARN from the module output.
 
 ## Tunables
@@ -104,6 +106,11 @@ With one bucket for source and index, set `index_bucket_path` to a path outside 
 For steady low latency, add [Provisioned Concurrency](https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html) outside this module on the query and stream functions, 3 to 5 instances each.
 
 Leave `JAVA_TOOL_OPTIONS` as the module sets it on both images. The `subquery` function needs it.
+
+## Upgrading
+
+- From v1: rename `runtime_flavor` to `lambda_packaging`, and `allow_flavor_tag_mismatch` to `allow_packaging_tag_mismatch`.
+- From v2 or earlier with a JVM image: set `lambda_packaging = "jvm"`, or point `image_uri` at a `-native` tag.
 
 ## License
 
