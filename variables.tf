@@ -246,12 +246,12 @@ variable "enable_query_url" {
 }
 
 variable "query_url_auth" {
-  description = "Auth mode for the query Function URL. 'AWS_IAM' (signed requests only) or 'NONE' (public — only acceptable for demo)."
+  description = "Auth mode for the query Function URL. The URL requires signed AWS requests, so the only accepted value is 'AWS_IAM'."
   type        = string
   default     = "AWS_IAM"
   validation {
-    condition     = contains(["AWS_IAM", "NONE"], var.query_url_auth)
-    error_message = "query_url_auth must be AWS_IAM or NONE."
+    condition     = var.query_url_auth == "AWS_IAM"
+    error_message = "query_url_auth must be AWS_IAM."
   }
 }
 
