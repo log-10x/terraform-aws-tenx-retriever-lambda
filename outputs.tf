@@ -29,6 +29,6 @@ output "iam_role_arn" {
 }
 
 output "query_function_url" {
-  description = "HTTP endpoint for the query Lambda (if enable_query_url is true). Signed with SigV4 when auth is AWS_IAM."
+  description = "HTTP endpoint for the query Lambda (if enable_query_url is true). Requests must be signed with SigV4."
   value       = var.enable_query_url ? aws_lambda_function_url.query[0].function_url : null
 }
